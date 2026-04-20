@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Flashcard App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            text-align: center;
+            color: white;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            width: 350px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 50px;
+        }
+
+        .card {
+            background: #f1f1f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            min-height: 80px;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Flashcard App</h2>
+
+    <div id="card" class="card">
+        No cards yet
+    </div>
+
+    <button onclick="showAnswer()">Show Answer</button>
+    <button onclick="prevCard()">Previous</button>
+    <button onclick="nextCard()">Next</button>
+
+    <br><br>
+
+    <input id="question" placeholder="Enter Question"><br>
+    <input id="answer" placeholder="Enter Answer"><br>
+
+    <button onclick="addCard()">Add Card</button>
+</div>
+
+<script>
+let flashcards = JSON.parse(localStorage.getItem("flashcards")) || [];
+let index = 0;
+let showingAnswer = false;
+
+function saveData() {
+    localStorage.setItem("flashcards", JSON.stringify(flashcards));
+}
+
+function addCard() {
+    let q = document.getElementById("question").value;
+    let a = document.getElementById("answer").value;
+
+    if (q === "" || a === "") {
+        alert("Enter both question and answer");
+        return;
+    }
+
+    flashcards.push({question: q, answer: a});
+    saveData();
+
+    document.getElementById("question").value = "";
+    document.getElementById("answer").value = "";
+
+    index = flashcards.length - 1;
+    showingAnswer = false;
+
+    displayCard();
+}
+
+function displayCard() {
+    if (flashcards.length === 0) {
+        document.getElementById("card").innerText = "No cards yet";
+        return;
+    }
+
+    if (showingAnswer) {
+        document.getElementById("card").innerText = flashcards[index].answer;
+    } else {
+        document.getElementById("card").innerText = flashcards[index].question;
+    }
+}
+
+function showAnswer() {
+    showingAnswer = true;
+    displayCard();
+}
+
+function nextCard() {
+    if (flashcards.length === 0) return;
+
+    index = (index + 1) % flashcards.length;
+    showingAnswer = false;
+
+    displayCard();
+}
+
+function prevCard() {
+    if (flashcards.length === 0) return;
+
+    index = (index - 1 + flashcards.length) % flashcards.length;
+    showingAnswer = false;
+
+    displayCard();
+}
+
+// load saved data
+displayCard();
+</script>
+
+</body>
+</html>
